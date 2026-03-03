@@ -1,0 +1,274 @@
+---
+title: PolynomialRegression
+description: Polynomial regression combining polynomial feature expansion with linear regression
+---
+
+## Overview
+
+The `PolynomialRegression` class composes polynomial feature expansion with linear regression to fit polynomial models. It automatically expands input features to polynomial terms and fits a linear model in the expanded space.
+
+**Namespace:** `mlpp::regression`
+
+**Template parameter:**
+- `Scalar` - Floating-point type (float, double, long double). Defaults to `double`.
+
+## Mathematical formulation
+
+The model fits:
+
+```
+ŷ = Σ_{|α|≤D} w_α ∏ xⱼ^αⱼ  +  b
+```
+
+Two expansion modes are available:
+- **Pure powers** (`include_interactions=false`): Appends x₁, x₁², ..., x₁ᴰ, x₂, ..., xᵈᴰ
+- **Full interaction terms** (`include_interactions=true`): All monomials with degree sum ≤ D
+
+## Constructor
+
+<ParamField path="degree" type="unsigned" default="2">
+  Maximum polynomial degree D ≥ 1
+</ParamField>
+
+<ParamField path="include_interactions" type="bool" default="false">
+  Whether to include cross-feature monomials (e.g., x₁·x₂). When false, only pure powers are used
+</ParamField>
+
+<ParamField path="fit_intercept" type="bool" default="true">
+  Whether to fit a bias term. Forwarded to the underlying LinearRegression
+</ParamField>
+
+<ParamField path="regularization" type="Scalar" default="0">
+  L2 penalty λ ≥ 0. Forwarded to the underlying LinearRegression
+</ParamField>
+
+<ParamField path="method" type="LinearRegression<Scalar>::SolveMethod" default="SolveMethod::Auto">
+  Solver strategy forwarded to LinearRegression:
+  - `SolveMethod::Auto` - Chosen automatically (recommended)
+  - `SolveMethod::Cholesky` - Normal equations via LDLT
+  - `SolveMethod::SVD` - Thin BDCSVD
+  - `SolveMethod::JacobiSVD` - Full-pivoting JacobiSVD
+</ParamField>
+
+## Methods
+
+### fit
+
+```cpp
+void fit(const Matrix& X, const Vector& y)
+```
+
+Expand features to polynomial degree D and fit the underlying linear model.
+
+<ParamField path="X" type="Matrix">
+  Feature matrix with shape (n_samples, n_features)
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  Target vector with length n_samples
+</ParamField>
+
+### predict
+
+```cpp
+Vector predict(const Matrix& X) const
+```
+
+Expand features and predict target values.
+
+<ParamField path="X" type="Matrix">
+  Feature matrix with shape (n_samples, n_features)
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Predicted values with length n_samples
+</ResponseField>
+
+### score
+
+```cpp
+Scalar score(const Matrix& X, const Vector& y) const
+```
+
+Compute R² on the provided data.
+
+<ParamField path="X" type="Matrix">
+  Feature matrix
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  True target values
+</ParamField>
+
+<ResponseField name="return" type="Scalar">
+  R² score in the range (-∞, 1]
+</ResponseField>
+
+### residuals
+
+```cpp
+Vector residuals(const Matrix& X, const Vector& y) const
+```
+
+Compute residual vector e = y - ŷ.
+
+<ParamField path="X" type="Matrix">
+  Feature matrix
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  True target values
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Residual vector with length n_samples
+</ResponseField>
+
+### coefficients
+
+```cpp
+const Vector& coefficients() const
+```
+
+<ResponseField name="return" type="Vector">
+  Coefficients of the underlying linear model in the expanded feature space
+</ResponseField>
+
+### intercept
+
+```cpp
+Scalar intercept() const
+```
+
+<ResponseField name="return" type="Scalar">
+  Intercept of the underlying linear model
+</ResponseField>
+
+### is_fitted
+
+```cpp
+bool is_fitted() const noexcept
+```
+
+<ResponseField name="return" type="bool">
+  True after a successful call to fit()
+</ResponseField>
+
+### features
+
+```cpp
+const PolynomialFeatures<Scalar>& features() const noexcept
+```
+
+<ResponseField name="return" type="PolynomialFeatures<Scalar>">
+  Reference to the underlying polynomial feature transformer
+</ResponseField>
+
+### regressor
+
+```cpp
+const LinearRegression<Scalar>& regressor() const noexcept
+```
+
+<ResponseField name="return" type="LinearRegression<Scalar>">
+  Reference to the underlying linear regression model
+</ResponseField>
+
+## PolynomialFeatures
+
+The underlying feature transformer can also be used independently:
+
+### Constructor
+
+<ParamField path="degree" type="unsigned" default="2">
+  Maximum monomial degree D ≥ 1
+</ParamField>
+
+<ParamField path="include_bias" type="bool" default="true">
+  Whether to prepend a constant-1 column
+</ParamField>
+
+<ParamField path="include_interactions" type="bool" default="false">
+  Whether to include cross-feature monomials
+</ParamField>
+
+### transform
+
+```cpp
+Matrix transform(const Matrix& X) const
+```
+
+Expand input matrix into polynomial feature space.
+
+<ParamField path="X" type="Matrix">
+  Input matrix with shape (n_samples, n_features)
+</ParamField>
+
+<ResponseField name="return" type="Matrix">
+  Expanded matrix with shape (n_samples, output_dim(n_features))
+</ResponseField>
+
+### output_dim
+
+```cpp
+std::size_t output_dim(std::size_t n_features) const
+```
+
+<ParamField path="n_features" type="std::size_t">
+  Number of input features
+</ParamField>
+
+<ResponseField name="return" type="std::size_t">
+  Number of output columns after polynomial expansion
+</ResponseField>
+
+## Usage example
+
+```cpp
+#include <mlpp/regression/polynomial_regression.hpp>
+#include <Eigen/Dense>
+
+using namespace mlpp::regression;
+using Matrix = Eigen::MatrixXd;
+using Vector = Eigen::VectorXd;
+
+// Create training data
+Matrix X(100, 2);  // 100 samples, 2 features
+Vector y(100);     // 100 target values
+// ... fill X and y with data ...
+
+// Create polynomial regression model with degree 3
+// Include interaction terms (e.g., x₁·x₂, x₁²·x₂)
+PolynomialRegression<double> model(
+    3,      // degree
+    true,   // include_interactions
+    true,   // fit_intercept
+    0.01    // regularization
+);
+
+model.fit(X, y);
+
+// Make predictions
+Matrix X_test(20, 2);
+Vector predictions = model.predict(X_test);
+
+// Evaluate model
+double r2 = model.score(X, y);
+std::cout << "R² score: " << r2 << std::endl;
+
+// Access expanded feature space dimensions
+const auto& feat_transform = model.features();
+std::cout << "Expanded features: " 
+          << feat_transform.output_dim(2) << std::endl;
+
+// Use PolynomialFeatures independently
+PolynomialFeatures<double> poly(2, true, false);
+Matrix X_poly = poly.transform(X);
+```
+
+## Type aliases
+
+```cpp
+using Matrix = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
+using Vector = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+```

@@ -1,0 +1,234 @@
+---
+title: LinearRegression
+description: Ordinary least squares and L2-regularized linear regression with automatic solver selection
+---
+
+## Overview
+
+The `LinearRegression` class implements ordinary least squares (OLS) and optionally L2-regularized (Ridge) linear regression. It automatically selects the optimal solving strategy based on problem geometry and condition number.
+
+**Namespace:** `mlpp::regression`
+
+**Template parameter:**
+- `Scalar` - Floating-point type (float, double, long double). Defaults to `double`.
+
+## Mathematical formulation
+
+Solves the optimization problem:
+
+```
+min_w  (1/2n) ||Xw - y||² + (λ/2) ||w||²
+```
+
+The solver automatically chooses the best strategy:
+- **n >> d**: Normal equations via Cholesky decomposition (fast, O(nd² + d³))
+- **d >> n**: Thin SVD with closed-form solution (numerically stable)
+- **Ill-conditioned**: Falls back to JacobiSVD with full pivoting
+
+Features are automatically standardized internally, and coefficients are returned in the original feature space.
+
+## Constructor
+
+<ParamField path="fit_intercept" type="bool" default="true">
+  Whether to fit a bias term
+</ParamField>
+
+<ParamField path="regularization" type="Scalar" default="0">
+  L2 penalty λ ≥ 0. Default 0 gives pure OLS regression
+</ParamField>
+
+<ParamField path="method" type="SolveMethod" default="SolveMethod::Auto">
+  Linear solver strategy:
+  - `SolveMethod::Auto` - Chosen automatically (recommended)
+  - `SolveMethod::Cholesky` - Normal equations via LDLT
+  - `SolveMethod::SVD` - Thin BDCSVD
+  - `SolveMethod::JacobiSVD` - Full-pivoting JacobiSVD (slowest, most stable)
+</ParamField>
+
+## Methods
+
+### fit
+
+```cpp
+void fit(const Matrix& X, const Vector& y)
+```
+
+Fit the linear regression model to training data.
+
+<ParamField path="X" type="Matrix">
+  Feature matrix with shape (n_samples, n_features), row-major order
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  Target vector with length n_samples
+</ParamField>
+
+### predict
+
+```cpp
+Vector predict(const Matrix& X) const
+```
+
+Predict target values for new samples.
+
+<ParamField path="X" type="Matrix">
+  Feature matrix with shape (n_samples, n_features)
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Predicted values with length n_samples
+</ResponseField>
+
+### score
+
+```cpp
+Scalar score(const Matrix& X, const Vector& y) const
+```
+
+Compute the coefficient of determination R².
+
+```
+R² = 1 - SS_res / SS_tot
+```
+
+<ParamField path="X" type="Matrix">
+  Feature matrix
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  True target values
+</ParamField>
+
+<ResponseField name="return" type="Scalar">
+  R² score in the range (-∞, 1]. Higher values indicate better fit
+</ResponseField>
+
+### residuals
+
+```cpp
+Vector residuals(const Matrix& X, const Vector& y) const
+```
+
+Compute residual vector on data: e = y - Xw - b
+
+<ParamField path="X" type="Matrix">
+  Feature matrix
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  True target values
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Residual vector with length n_samples. Throws if model is not fitted
+</ResponseField>
+
+### gradient
+
+```cpp
+Vector gradient(const Matrix& X, const Vector& y) const
+```
+
+Compute gradient of the regularized MSE loss with respect to weights:
+
+```
+∇L = (1/n) Xᵀ(Xw - y) + λw
+```
+
+<ParamField path="X" type="Matrix">
+  Feature matrix
+</ParamField>
+
+<ParamField path="y" type="Vector">
+  Target values
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Gradient vector evaluated at current coefficients
+</ResponseField>
+
+### coefficients
+
+```cpp
+const Vector& coefficients() const
+```
+
+<ResponseField name="return" type="Vector">
+  Coefficient vector in original (unscaled) feature space with length n_features
+</ResponseField>
+
+### intercept
+
+```cpp
+Scalar intercept() const
+```
+
+<ResponseField name="return" type="Scalar">
+  Intercept (bias) term. Returns 0 if fit_intercept is false
+</ResponseField>
+
+### is_fitted
+
+```cpp
+bool is_fitted() const noexcept
+```
+
+<ResponseField name="return" type="bool">
+  True after a successful call to fit()
+</ResponseField>
+
+### condition_number
+
+```cpp
+Scalar condition_number() const
+```
+
+<ResponseField name="return" type="Scalar">
+  Effective condition number of the design matrix. Only available after an SVD solve
+</ResponseField>
+
+## Usage example
+
+```cpp
+#include <mlpp/regression/linear_regression.hpp>
+#include <Eigen/Dense>
+
+using namespace mlpp::regression;
+using Matrix = Eigen::MatrixXd;
+using Vector = Eigen::VectorXd;
+
+// Create training data
+Matrix X(100, 5);  // 100 samples, 5 features
+Vector y(100);     // 100 target values
+// ... fill X and y with data ...
+
+// Create and fit model with L2 regularization
+LinearRegression<double> model(
+    true,    // fit_intercept
+    0.1,     // regularization lambda
+    LinearRegression<double>::SolveMethod::Auto
+);
+
+model.fit(X, y);
+
+// Make predictions
+Matrix X_test(20, 5);
+Vector predictions = model.predict(X_test);
+
+// Evaluate model
+double r2 = model.score(X, y);
+std::cout << "R² score: " << r2 << std::endl;
+
+// Access learned parameters
+const Vector& coef = model.coefficients();
+double bias = model.intercept();
+double cond = model.condition_number();
+```
+
+## Type aliases
+
+```cpp
+using Matrix = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
+using Vector = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+using Index = Eigen::Index;
+```

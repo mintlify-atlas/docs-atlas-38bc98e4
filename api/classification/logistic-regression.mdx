@@ -1,0 +1,446 @@
+---
+title: Logistic Regression
+description: Binary and multi-class logistic regression with gradient descent optimization
+---
+
+## Overview
+
+The logistic regression module provides two classes for classification:
+
+- `LogisticRegressionBinary`: Binary classification using the logistic (sigmoid) model
+- `LogisticRegressionMulti`: Multi-class classification using one-vs-rest strategy
+
+**Namespace:** `mlpp::classifiers`
+
+Both classes use gradient descent for maximum-likelihood estimation of parameters.
+
+## LogisticRegressionBinary
+
+Binary logistic regression for two-class problems.
+
+**Template parameters:**
+- `Scalar`: Numeric type for computations (default: `double`)
+
+### Model
+
+The binary logistic model:
+
+```
+P(y = 1 | x; θ) = σ(θᵀ x̃)
+where σ(z) = 1/(1 + exp(-z))
+x̃ = [1, x] (feature vector with bias term)
+```
+
+Objective (binary cross-entropy):
+
+```
+L(θ) = -(1/n) Σ [yᵢ log pᵢ + (1-yᵢ) log(1-pᵢ)]
+```
+
+### Constructor
+
+```cpp
+template<typename Scalar = double>
+LogisticRegressionBinary();
+```
+
+Default constructor.
+
+```cpp
+#include "logistic_regression.h"
+
+using namespace mlpp::classifiers;
+
+LogisticRegressionBinary<double> clf;
+```
+
+### Methods
+
+#### fit
+
+Fit binary logistic regression model.
+
+```cpp
+void fit(const Matrix& X, const Vector& y,
+         Scalar learning_rate = Scalar(0.01),
+         std::size_t max_iter = 1000,
+         Scalar tol = Scalar(1e-6));
+```
+
+<ParamField path="X" type="const Matrix&">
+  Training data matrix of shape (n_samples × n_features)
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Binary labels vector of shape (n_samples). Must contain only 0 or 1
+</ParamField>
+
+<ParamField path="learning_rate" type="Scalar" default="0.01">
+  Step size for gradient descent updates
+</ParamField>
+
+<ParamField path="max_iter" type="std::size_t" default="1000">
+  Maximum number of gradient descent iterations
+</ParamField>
+
+<ParamField path="tol" type="Scalar" default="1e-6">
+  Convergence tolerance. Training stops when ||Δθ||∞ < tol
+</ParamField>
+
+```cpp
+Eigen::MatrixXd X(100, 5);  // 100 samples, 5 features
+Eigen::VectorXd y(100);      // Binary labels: 0 or 1
+
+// ... populate X and y ...
+
+LogisticRegressionBinary<> clf;
+clf.fit(X, y, 0.1, 2000, 1e-5);
+```
+
+#### predict_proba
+
+Predict class probabilities.
+
+```cpp
+Vector predict_proba(const Matrix& X) const;
+```
+
+<ParamField path="X" type="const Matrix&">
+  Data matrix of shape (n_samples × n_features)
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Predicted probabilities P(y=1|x) for each sample, shape (n_samples)
+</ResponseField>
+
+```cpp
+Eigen::MatrixXd X_test(20, 5);
+// ... populate X_test ...
+
+Eigen::VectorXd probs = clf.predict_proba(X_test);
+// probs(i) = probability that sample i belongs to class 1
+```
+
+#### predict
+
+Predict class labels.
+
+```cpp
+Vector predict(const Matrix& X, Scalar threshold = Scalar(0.5)) const;
+```
+
+<ParamField path="X" type="const Matrix&">
+  Data matrix of shape (n_samples × n_features)
+</ParamField>
+
+<ParamField path="threshold" type="Scalar" default="0.5">
+  Decision threshold. Predictions with probability ≥ threshold are assigned class 1
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Predicted class labels (0 or 1) for each sample, shape (n_samples)
+</ResponseField>
+
+```cpp
+Eigen::VectorXd predictions = clf.predict(X_test);
+// predictions(i) ∈ {0, 1}
+
+// Use custom threshold
+Eigen::VectorXd high_precision = clf.predict(X_test, 0.7);
+```
+
+#### coefficients
+
+Get the learned coefficient vector.
+
+```cpp
+const Vector& coefficients() const;
+```
+
+<ResponseField name="return" type="const Vector&">
+  Coefficient vector θ including intercept as first element
+</ResponseField>
+
+```cpp
+auto theta = clf.coefficients();
+std::cout << "Intercept: " << theta(0) << std::endl;
+std::cout << "Weights: " << theta.tail(theta.size() - 1).transpose() << std::endl;
+```
+
+#### intercept
+
+Get the intercept term.
+
+```cpp
+Scalar intercept() const;
+```
+
+<ResponseField name="return" type="Scalar">
+  Intercept (bias) term θ₀
+</ResponseField>
+
+```cpp
+double b = clf.intercept();
+```
+
+### Type aliases
+
+```cpp
+using Matrix = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+using Vector = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+using Index = Eigen::Index;
+```
+
+## LogisticRegressionMulti
+
+Multi-class logistic regression using one-vs-rest strategy.
+
+**Template parameters:**
+- `Scalar`: Numeric type for computations (default: `double`)
+
+### Model
+
+One-vs-rest approach:
+- Trains K independent binary classifiers
+- Each classifier k learns to separate class k from all others
+- Outputs are normalized to produce valid probabilities:
+
+```
+P(y = k | x) = σ(Θₖ x̃) / Σⱼ σ(Θⱼ x̃)
+```
+
+### Constructor
+
+```cpp
+template<typename Scalar = double>
+LogisticRegressionMulti();
+```
+
+Default constructor.
+
+```cpp
+LogisticRegressionMulti<double> clf;
+```
+
+### Methods
+
+#### fit
+
+Fit multi-class logistic regression model.
+
+```cpp
+void fit(const Matrix& X, const Vector& y,
+         Scalar learning_rate = Scalar(0.01),
+         std::size_t max_iter = 1000,
+         Scalar tol = Scalar(1e-6));
+```
+
+<ParamField path="X" type="const Matrix&">
+  Training data matrix of shape (n_samples × n_features)
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Class labels vector of shape (n_samples). Must be integer indices starting from 0
+</ParamField>
+
+<ParamField path="learning_rate" type="Scalar" default="0.01">
+  Step size for gradient descent
+</ParamField>
+
+<ParamField path="max_iter" type="std::size_t" default="1000">
+  Maximum iterations per binary classifier
+</ParamField>
+
+<ParamField path="tol" type="Scalar" default="1e-6">
+  Convergence tolerance
+</ParamField>
+
+```cpp
+Eigen::MatrixXd X(150, 4);  // 150 samples, 4 features
+Eigen::VectorXd y(150);      // Class labels: 0, 1, 2, ..., K-1
+
+// ... populate X and y ...
+
+LogisticRegressionMulti<> clf;
+clf.fit(X, y, 0.05, 1500);
+```
+
+#### predict_proba
+
+Predict class probabilities for all classes.
+
+```cpp
+Matrix predict_proba(const Matrix& X) const;
+```
+
+<ParamField path="X" type="const Matrix&">
+  Data matrix of shape (n_samples × n_features)
+</ParamField>
+
+<ResponseField name="return" type="Matrix">
+  Probability matrix of shape (n_samples × n_classes). Each row sums to 1
+</ResponseField>
+
+```cpp
+Eigen::MatrixXd X_test(20, 4);
+// ... populate X_test ...
+
+Eigen::MatrixXd probs = clf.predict_proba(X_test);
+// probs(i, k) = P(y = k | x_i)
+
+for (int i = 0; i < 5; ++i) {
+    std::cout << "Sample " << i << " probabilities: " 
+              << probs.row(i) << std::endl;
+}
+```
+
+#### predict
+
+Predict class labels.
+
+```cpp
+Vector predict(const Matrix& X) const;
+```
+
+<ParamField path="X" type="const Matrix&">
+  Data matrix of shape (n_samples × n_features)
+</ParamField>
+
+<ResponseField name="return" type="Vector">
+  Predicted class indices for each sample, shape (n_samples)
+</ResponseField>
+
+```cpp
+Eigen::VectorXd predictions = clf.predict(X_test);
+// predictions(i) ∈ {0, 1, ..., K-1}
+```
+
+#### coefficients
+
+Get the coefficient matrix for all classes.
+
+```cpp
+const Matrix& coefficients() const;
+```
+
+<ResponseField name="return" type="const Matrix&">
+  Coefficient matrix Θ of shape (n_classes × (n_features + 1)). Each row contains the parameters for one binary classifier (intercept in first column)
+</ResponseField>
+
+```cpp
+auto Theta = clf.coefficients();
+std::cout << "Coefficients shape: " << Theta.rows() << " × " << Theta.cols() << std::endl;
+std::cout << "Class 0 intercept: " << Theta(0, 0) << std::endl;
+```
+
+### Type aliases
+
+```cpp
+using Matrix = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+using Vector = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+using Index = Eigen::Index;
+```
+
+## Example usage
+
+### Binary classification
+
+```cpp
+#include "logistic_regression.h"
+#include <Eigen/Dense>
+#include <iostream>
+
+using namespace mlpp::classifiers;
+
+int main() {
+    // Generate synthetic binary classification data
+    const int n_samples = 200;
+    const int n_features = 2;
+    
+    Eigen::MatrixXd X = Eigen::MatrixXd::Random(n_samples, n_features) * 2;
+    Eigen::VectorXd y(n_samples);
+    
+    // Simple linear separation
+    for (int i = 0; i < n_samples; ++i) {
+        y(i) = (X(i, 0) + X(i, 1) > 0) ? 1.0 : 0.0;
+    }
+    
+    // Train binary classifier
+    LogisticRegressionBinary<> clf;
+    clf.fit(X, y, 0.1, 1000, 1e-6);
+    
+    std::cout << "Training complete!" << std::endl;
+    std::cout << "Intercept: " << clf.intercept() << std::endl;
+    std::cout << "Coefficients: " << clf.coefficients().tail(n_features).transpose() << std::endl;
+    
+    // Make predictions
+    Eigen::MatrixXd X_test(3, n_features);
+    X_test << 1.0, 1.0,
+              -1.0, -1.0,
+              0.5, -0.5;
+    
+    Eigen::VectorXd probs = clf.predict_proba(X_test);
+    Eigen::VectorXd preds = clf.predict(X_test);
+    
+    for (int i = 0; i < X_test.rows(); ++i) {
+        std::cout << "Sample " << i << ": P(y=1) = " << probs(i) 
+                  << ", prediction = " << preds(i) << std::endl;
+    }
+    
+    return 0;
+}
+```
+
+### Multi-class classification
+
+```cpp
+#include "logistic_regression.h"
+#include <Eigen/Dense>
+#include <iostream>
+
+using namespace mlpp::classifiers;
+
+int main() {
+    // Generate 3-class dataset
+    const int n_samples = 300;
+    const int n_features = 2;
+    const int n_classes = 3;
+    
+    Eigen::MatrixXd X(n_samples, n_features);
+    Eigen::VectorXd y(n_samples);
+    
+    // Create three clusters
+    for (int i = 0; i < n_samples; ++i) {
+        int label = i / 100;
+        X(i, 0) = Eigen::VectorXd::Random(1)(0) + label * 3.0;
+        X(i, 1) = Eigen::VectorXd::Random(1)(0) + label * 2.0;
+        y(i) = label;
+    }
+    
+    // Train multi-class classifier
+    LogisticRegressionMulti<> clf;
+    clf.fit(X, y, 0.1, 2000);
+    
+    std::cout << "Training complete!" << std::endl;
+    std::cout << "Coefficient matrix shape: " 
+              << clf.coefficients().rows() << " × " 
+              << clf.coefficients().cols() << std::endl;
+    
+    // Make predictions
+    Eigen::MatrixXd X_test(3, n_features);
+    X_test << 0.0, 0.0,
+              3.0, 2.0,
+              6.0, 4.0;
+    
+    Eigen::MatrixXd probs = clf.predict_proba(X_test);
+    Eigen::VectorXd preds = clf.predict(X_test);
+    
+    for (int i = 0; i < X_test.rows(); ++i) {
+        std::cout << "Sample " << i << ":" << std::endl;
+        std::cout << "  Probabilities: " << probs.row(i) << std::endl;
+        std::cout << "  Prediction: " << preds(i) << std::endl;
+    }
+    
+    return 0;
+}
+```

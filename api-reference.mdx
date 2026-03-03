@@ -1,0 +1,127 @@
+---
+title: API reference
+description: Complete reference documentation for all MLPP classes and functions
+---
+
+MLPP provides a comprehensive set of machine learning algorithms organized into logical modules. Use the navigation sidebar to explore specific classes, or browse by category below.
+
+## Regression
+
+<CardGroup cols={2}>
+  <Card title="Linear regression" icon="chart-line" href="/api/regression/linear-regression">
+    Ordinary least squares with automatic solver selection
+  </Card>
+  <Card title="Ridge regression" icon="chart-line" href="/api/regression/ridge-regression">
+    L2-regularized linear regression
+  </Card>
+  <Card title="Polynomial regression" icon="wave-square" href="/api/regression/polynomial-regression">
+    Polynomial feature expansion with linear regression
+  </Card>
+  <Card title="Multilinear regression" icon="table" href="/api/regression/multilinear-regression">
+    Multiple response variables in one model
+  </Card>
+</CardGroup>
+
+## Classification
+
+<CardGroup cols={2}>
+  <Card title="Support Vector Machine" icon="vector-square" href="/api/classification/svm">
+    Kernelized SVM for binary classification
+  </Card>
+  <Card title="Logistic regression" icon="function" href="/api/classification/logistic-regression">
+    Binary and multi-class logistic regression
+  </Card>
+  <Card title="Linear Discriminant Analysis" icon="diagram-project" href="/api/classification/lda">
+    LDA for classification and dimensionality reduction
+  </Card>
+  <Card title="Quadratic Discriminant Analysis" icon="circle-nodes" href="/api/classification/qda">
+    QDA with class-specific covariances
+  </Card>
+  <Card title="Minimum Distance Classifier" icon="bullseye" href="/api/classification/mdc">
+    Simple nearest-mean classifier
+  </Card>
+  <Card title="Kernel Perceptron" icon="brain" href="/api/classification/kernel-perceptron">
+    Kernelized perceptron algorithm
+  </Card>
+</CardGroup>
+
+## Decision trees
+
+<CardGroup cols={2}>
+  <Card title="Decision tree classifier" icon="tree" href="/api/trees/decision-tree-classifier">
+    Tree-based classification with multiple criteria
+  </Card>
+  <Card title="Decision tree regressor" icon="tree" href="/api/trees/decision-tree-regressor">
+    Tree-based regression with MSE and MAE
+  </Card>
+</CardGroup>
+
+## Clustering
+
+<CardGroup cols={2}>
+  <Card title="Cluster classes" icon="object-group" href="/api/clustering/cluster">
+    Base cluster hierarchy for k-means and subspace clustering
+  </Card>
+  <Card title="KD-Tree" icon="sitemap" href="/api/clustering/kd-tree">
+    Spatial data structure for efficient neighbor queries
+  </Card>
+  <Card title="Dataset" icon="database" href="/api/clustering/dataset">
+    Data management and schema utilities
+  </Card>
+</CardGroup>
+
+## Dimensionality reduction
+
+<CardGroup cols={2}>
+  <Card title="PCA" icon="compress" href="/api/dimensionality/pca">
+    Principal Component Analysis
+  </Card>
+  <Card title="SVD" icon="chart-simple" href="/api/dimensionality/svd">
+    Singular Value Decomposition
+  </Card>
+</CardGroup>
+
+## Kernels
+
+<CardGroup cols={2}>
+  <Card title="Kernel functions" icon="function" href="/api/kernels/kernel-functions">
+    Linear, polynomial, and RBF kernels
+  </Card>
+  <Card title="Kernel cache" icon="database" href="/api/kernels/kernel-cache">
+    Efficient Gram matrix caching
+  </Card>
+  <Card title="Kernel composition" icon="layer-group" href="/api/kernels/kernel-composition">
+    Combine kernels with sum, product, and scaling
+  </Card>
+</CardGroup>
+
+## Model validation
+
+<CardGroup cols={2}>
+  <Card title="Metrics" icon="chart-bar" href="/api/validation/metrics">
+    Precision, recall, F1, IoU, and aggregates
+  </Card>
+  <Card title="Confusion matrix" icon="table-cells" href="/api/validation/confusion-matrix">
+    Multi-class confusion matrix
+  </Card>
+  <Card title="ROC curve" icon="chart-line" href="/api/validation/roc-curve">
+    Receiver Operating Characteristic analysis
+  </Card>
+  <Card title="Stratified k-fold" icon="clone" href="/api/validation/stratified-kfold">
+    Cross-validation with stratification
+  </Card>
+</CardGroup>
+
+## Loss functions
+
+<CardGroup cols={2}>
+  <Card title="Regression losses" icon="wave-square" href="/api/losses/regression-losses">
+    MSE, MAE, and Huber loss
+  </Card>
+  <Card title="Classification losses" icon="bullseye" href="/api/losses/classification-losses">
+    Cross-entropy and hinge loss
+  </Card>
+  <Card title="Regularization" icon="scale-balanced" href="/api/losses/regularization">
+    L1, L2, and elastic net penalties
+  </Card>
+</CardGroup>

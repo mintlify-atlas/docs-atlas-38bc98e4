@@ -1,0 +1,247 @@
+---
+title: Cluster
+description: Template classes for representing clusters in unsupervised learning algorithms
+---
+
+## Cluster
+
+Base template class representing a cluster of data records.
+
+### Template parameters
+
+<ParamField path="DatasetT" type="typename">
+  Dataset type that defines `record_type` member
+</ParamField>
+
+### Type definitions
+
+<ResponseField name="dataset_type" type="DatasetT">
+  Type of the dataset this cluster operates on
+</ResponseField>
+
+<ResponseField name="record_type" type="typename DatasetT::record_type">
+  Type of individual records in the dataset
+</ResponseField>
+
+### Methods
+
+<ParamField path="set_id" type="void">
+  Sets the cluster identifier
+  
+  **Parameters:**
+  - `id` (std::size_t): Cluster identifier
+</ParamField>
+
+<ParamField path="id" type="std::size_t">
+  Returns the cluster identifier
+  
+  **Returns:** The cluster's ID as `std::size_t`
+</ParamField>
+
+### Protected members
+
+<ResponseField name="id_" type="std::size_t">
+  Cluster identifier (default: 0)
+</ResponseField>
+
+<ResponseField name="elements_" type="std::vector<std::shared_ptr<record_type>>">
+  Vector of shared pointers to records belonging to this cluster
+</ResponseField>
+
+### Example
+
+```cpp
+#include "Clustering/cluster.hpp"
+#include "Clustering/clustering_dataset.hpp"
+
+using namespace mlpp::unsupervised::clustering;
+
+// Define a dataset type
+using MyDataset = Dataset<double>;
+using MyCluster = Cluster<MyDataset>;
+
+// Create and configure a cluster
+MyCluster cluster;
+cluster.set_id(1);
+
+std::size_t cluster_id = cluster.id(); // Returns 1
+```
+
+---
+
+## CenterCluster
+
+Template class representing a cluster with a center point, derived from `Cluster`.
+
+### Template parameters
+
+<ParamField path="DatasetT" type="typename">
+  Dataset type that defines `record_type` member
+</ParamField>
+
+### Type definitions
+
+<ResponseField name="dataset_type" type="DatasetT">
+  Type of the dataset this cluster operates on
+</ResponseField>
+
+<ResponseField name="record_type" type="typename DatasetT::record_type">
+  Type of individual records in the dataset
+</ResponseField>
+
+### Constructors
+
+<ParamField path="CenterCluster()" type="constructor">
+  Default constructor
+</ParamField>
+
+<ParamField path="CenterCluster(center)" type="constructor">
+  Constructs a cluster with specified center
+  
+  **Parameters:**
+  - `center` (const std::shared_ptr&lt;record_type&gt;&): Shared pointer to the center record
+</ParamField>
+
+### Methods
+
+<ParamField path="center() const" type="const std::shared_ptr<record_type>&">
+  Returns a const reference to the center point
+  
+  **Returns:** Const reference to shared pointer to the center record
+</ParamField>
+
+<ParamField path="center()" type="std::shared_ptr<record_type>&">
+  Returns a mutable reference to the center point
+  
+  **Returns:** Mutable reference to shared pointer to the center record
+</ParamField>
+
+### Protected members
+
+<ResponseField name="center_" type="std::shared_ptr<record_type>">
+  Shared pointer to the cluster's center point
+</ResponseField>
+
+### Example
+
+```cpp
+#include "Clustering/cluster.hpp"
+#include "Clustering/clustering_dataset.hpp"
+
+using namespace mlpp::unsupervised::clustering;
+
+// Create a center cluster for k-means
+using MyDataset = Dataset<double>;
+using MyCenterCluster = CenterCluster<MyDataset>;
+
+auto schema = std::make_shared<Schema<double>>();
+auto center_record = std::make_shared<Record<double>>(schema);
+
+MyCenterCluster cluster(center_record);
+cluster.set_id(0);
+
+// Access the center
+auto& center = cluster.center();
+```
+
+---
+
+## SubspaceCluster
+
+Template class representing a subspace cluster with weighted dimensions, derived from `CenterCluster`.
+
+### Template parameters
+
+<ParamField path="DatasetT" type="typename">
+  Dataset type that defines `record_type` and `value_type` members
+</ParamField>
+
+### Type definitions
+
+<ResponseField name="dataset_type" type="DatasetT">
+  Type of the dataset this cluster operates on
+</ResponseField>
+
+<ResponseField name="record_type" type="typename DatasetT::record_type">
+  Type of individual records in the dataset
+</ResponseField>
+
+<ResponseField name="value_type" type="typename DatasetT::value_type">
+  Numeric value type for dimension weights
+</ResponseField>
+
+### Constructors
+
+<ParamField path="SubspaceCluster(center)" type="constructor">
+  Constructs a subspace cluster with specified center
+  
+  **Parameters:**
+  - `center` (const std::shared_ptr&lt;record_type&gt;&): Shared pointer to the center record
+</ParamField>
+
+### Methods
+
+<ParamField path="w()" type="std::vector<value_type>&">
+  Returns mutable reference to the weight vector
+  
+  **Returns:** Mutable reference to dimension weights
+</ParamField>
+
+<ParamField path="w() const" type="const std::vector<value_type>&">
+  Returns const reference to the weight vector
+  
+  **Returns:** Const reference to dimension weights
+</ParamField>
+
+<ParamField path="w(i)" type="value_type&">
+  Returns mutable reference to weight at index i
+  
+  **Parameters:**
+  - `i` (std::size_t): Dimension index
+  
+  **Returns:** Mutable reference to weight at dimension i
+</ParamField>
+
+<ParamField path="w(i) const" type="const value_type&">
+  Returns const reference to weight at index i
+  
+  **Parameters:**
+  - `i` (std::size_t): Dimension index
+  
+  **Returns:** Const reference to weight at dimension i
+</ParamField>
+
+### Protected members
+
+<ResponseField name="w_" type="std::vector<value_type>">
+  Vector of weights for each dimension in the subspace
+</ResponseField>
+
+### Example
+
+```cpp
+#include "Clustering/cluster.hpp"
+#include "Clustering/clustering_dataset.hpp"
+
+using namespace mlpp::unsupervised::clustering;
+
+// Create a subspace cluster for subspace clustering algorithms
+using MyDataset = Dataset<double>;
+using MySubspaceCluster = SubspaceCluster<MyDataset>;
+
+auto schema = std::make_shared<Schema<double>>();
+auto center_record = std::make_shared<Record<double>>(schema);
+
+MySubspaceCluster cluster(center_record);
+cluster.set_id(2);
+
+// Initialize dimension weights
+cluster.w() = {0.8, 0.9, 0.1, 0.7};
+
+// Access individual weight
+double first_weight = cluster.w(0); // 0.8
+```
+
+### Namespace
+
+All cluster classes are defined in the `mlpp::unsupervised::clustering` namespace.

@@ -1,0 +1,243 @@
+---
+title: Installation
+description: Set up MLPP in your C++ project using CMake and manage optional dependencies
+---
+
+MLPP is a header-only library designed for seamless integration into CMake-based C++ projects. This guide covers installation, configuration, and dependency management.
+
+## Requirements
+
+<Note>
+MLPP requires **C++20** or later and CMake 3.20+
+</Note>
+
+**Core dependencies:**
+- C++20 compatible compiler (GCC 10+, Clang 12+, MSVC 2019+)
+- CMake 3.20 or later
+- Eigen3 3.4+ (recommended but optional)
+
+**Optional dependencies:**
+- Python 3 + NumPy (for plotting via `MLPP_WITH_PYPLOT`)
+- OpenCV (for image processing via `MLPP_WITH_OPENCV`)
+
+## Installation
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/yourusername/mlpp.git
+    cd mlpp
+    ```
+  </Step>
+
+  <Step title="Install with CMake">
+    Standard installation to your system:
+
+    ```bash
+    cmake -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    sudo cmake --install build
+    ```
+
+    This installs headers to `/usr/local/include/mlpp` and CMake config files to `/usr/local/lib/cmake/mlpp`.
+  </Step>
+
+  <Step title="Integrate into your project">
+    In your project's `CMakeLists.txt`, add:
+
+    ```cmake
+    find_package(mlpp 0.3 REQUIRED)
+    target_link_libraries(your_target PRIVATE mlpp::mlpp)
+    ```
+  </Step>
+</Steps>
+
+## CMake configuration options
+
+MLPP provides several build options to customize functionality:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `MLPP_BUILD_TESTS` | `ON` | Build unit tests |
+| `MLPP_BUILD_EXAMPLES` | `ON` | Build example programs |
+| `MLPP_WITH_PYPLOT` | `ON` | Enable matplotlib plotting (requires Python+NumPy) |
+| `MLPP_WITH_OPENCV` | `ON` | Enable OpenCV support for image data |
+| `MLPP_USE_EIGEN` | `ON` | Use Eigen3 for linear algebra (highly recommended) |
+
+### Example: minimal installation
+
+To install only the core library without tests or optional dependencies:
+
+```bash
+cmake -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DMLPP_BUILD_TESTS=OFF \
+  -DMLPP_BUILD_EXAMPLES=OFF \
+  -DMLPP_WITH_PYPLOT=OFF \
+  -DMLPP_WITH_OPENCV=OFF
+cmake --build build
+sudo cmake --install build
+```
+
+## Using MLPP as a subdirectory
+
+For tighter integration, include MLPP directly in your project:
+
+<Steps>
+  <Step title="Add as Git submodule">
+    ```bash
+    git submodule add https://github.com/yourusername/mlpp.git external/mlpp
+    ```
+  </Step>
+
+  <Step title="Update your CMakeLists.txt">
+    ```cmake
+    # Add MLPP subdirectory
+    add_subdirectory(external/mlpp)
+
+    # Link against your target
+    add_executable(my_app main.cpp)
+    target_link_libraries(my_app PRIVATE mlpp::mlpp)
+    ```
+  </Step>
+</Steps>
+
+This approach gives you full control over MLPP's build options without system-wide installation.
+
+## Dependency management
+
+### Eigen3 (recommended)
+
+MLPP performs best with Eigen3 for optimized linear algebra:
+
+<CodeGroup>
+```bash Ubuntu/Debian
+sudo apt-get install libeigen3-dev
+```
+
+```bash macOS (Homebrew)
+brew install eigen
+```
+
+```bash Arch Linux
+sudo pacman -S eigen
+```
+</CodeGroup>
+
+When Eigen3 is detected, MLPP automatically defines `MLPP_HAS_EIGEN` and links against `Eigen3::Eigen`.
+
+<Note>
+If Eigen3 is not found, the library falls back to standard library implementations with reduced performance.
+</Note>
+
+### Python + NumPy (for plotting)
+
+To enable matplotlib-based plotting:
+
+```bash
+pip install numpy matplotlib
+```
+
+CMake will automatically detect Python and NumPy when `MLPP_WITH_PYPLOT=ON`:
+
+```cmake
+find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
+target_link_libraries(mlpp INTERFACE Python3::Python Python3::NumPy)
+target_compile_definitions(mlpp INTERFACE MLPP_WITH_PYPLOT)
+```
+
+### OpenCV (for image processing)
+
+Install OpenCV development files:
+
+<CodeGroup>
+```bash Ubuntu/Debian
+sudo apt-get install libopencv-dev
+```
+
+```bash macOS (Homebrew)
+brew install opencv
+```
+</CodeGroup>
+
+MLPP links against OpenCV core modules when detected:
+
+```cmake
+find_package(OpenCV QUIET COMPONENTS core imgproc highgui)
+if(OpenCV_FOUND)
+    target_link_libraries(mlpp INTERFACE opencv_core opencv_imgproc opencv_highgui)
+    target_compile_definitions(mlpp INTERFACE MLPP_HAS_OPENCV)
+endif()
+```
+
+## Verifying installation
+
+Create a minimal test file to verify everything works:
+
+```cpp test.cpp
+#include <mlpp.h>
+#include <iostream>
+
+int main() {
+    std::cout << "MLPP loaded successfully!" << std::endl;
+    
+    #ifdef MLPP_HAS_EIGEN
+    std::cout << "Eigen3 support: enabled" << std::endl;
+    #endif
+    
+    #ifdef MLPP_WITH_PYPLOT
+    std::cout << "Pyplot support: enabled" << std::endl;
+    #endif
+    
+    return 0;
+}
+```
+
+Compile and run:
+
+```bash
+g++ -std=c++20 test.cpp -o test -I/usr/local/include
+./test
+```
+
+Expected output:
+```
+MLPP loaded successfully!
+Eigen3 support: enabled
+```
+
+## Troubleshooting
+
+<Warning>
+**CMake can't find mlpp**
+
+Ensure the install prefix is in your `CMAKE_PREFIX_PATH`:
+```bash
+cmake -B build -DCMAKE_PREFIX_PATH=/usr/local
+```
+</Warning>
+
+<Warning>
+**Missing Eigen3**
+
+If CMake can't find Eigen3, specify its location:
+```bash
+cmake -B build -DEigen3_DIR=/path/to/eigen3/share/eigen3/cmake
+```
+</Warning>
+
+<Warning>
+**C++20 not supported**
+
+Update your compiler or explicitly set the C++ standard:
+```cmake
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+```
+</Warning>
+
+## Next steps
+
+<Card title="Quickstart guide" icon="rocket" href="/quickstart">
+  Train your first model with a complete working example
+</Card>

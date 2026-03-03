@@ -1,0 +1,269 @@
+---
+title: Metrics
+description: Compute classification metrics including precision, recall, F1, IoU, and macro/micro aggregates from confusion matrices
+---
+
+The `Metrics` class template computes per-class and aggregate classification metrics from a confusion matrix. It calculates precision, recall, F1 score, IoU, and provides both macro and micro averaging across classes.
+
+## Template parameters
+
+<ParamField path="CM" type="typename">
+  Confusion matrix type (typically `ConfusionMatrix<T, Label>`). Must provide:
+  - `value_type` type alias
+  - `num_classes()` method
+  - `operator[](size_t)` for row access
+</ParamField>
+
+## Type aliases
+
+```cpp
+using T = typename std::remove_cvref_t<CM>::value_type;
+```
+
+The underlying arithmetic type from the confusion matrix.
+
+## Constructor
+
+<ParamField path="cm" type="const CM&">
+  Reference to a confusion matrix. The matrix must remain valid for the lifetime of the Metrics object.
+</ParamField>
+
+```cpp
+explicit Metrics(const CM& cm);
+```
+
+## Basic count methods
+
+### tp
+
+```cpp
+[[nodiscard]] T tp(std::size_t k) const noexcept;
+```
+
+Returns the true positive count for class `k`.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="T">
+  Number of samples correctly predicted as class `k`
+</ResponseField>
+
+### fp
+
+```cpp
+[[nodiscard]] T fp(std::size_t k) const noexcept;
+```
+
+Returns the false positive count for class `k`.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="T">
+  Number of samples incorrectly predicted as class `k`
+</ResponseField>
+
+### fn
+
+```cpp
+[[nodiscard]] T fn(std::size_t k) const noexcept;
+```
+
+Returns the false negative count for class `k`.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="T">
+  Number of class `k` samples predicted as other classes
+</ResponseField>
+
+## Per-class metrics
+
+### precision
+
+```cpp
+[[nodiscard]] double precision(std::size_t k) const noexcept;
+```
+
+Computes precision for class `k`: TP / (TP + FP). Returns 0.0 if denominator is zero.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="double">
+  Precision score in range [0.0, 1.0]
+</ResponseField>
+
+### recall
+
+```cpp
+[[nodiscard]] double recall(std::size_t k) const noexcept;
+```
+
+Computes recall for class `k`: TP / (TP + FN). Returns 0.0 if denominator is zero.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="double">
+  Recall score in range [0.0, 1.0]
+</ResponseField>
+
+### f1
+
+```cpp
+[[nodiscard]] double f1(std::size_t k) const noexcept;
+```
+
+Computes F1 score for class `k`: 2 * (precision * recall) / (precision + recall). Returns 0.0 if denominator is zero.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="double">
+  F1 score in range [0.0, 1.0]
+</ResponseField>
+
+### iou
+
+```cpp
+[[nodiscard]] double iou(std::size_t k) const noexcept;
+```
+
+Computes Intersection over Union (Jaccard index) for class `k`: TP / (TP + FP + FN). Returns 0.0 if denominator is zero.
+
+<ParamField path="k" type="std::size_t">
+  Class index (0-based)
+</ParamField>
+
+<ResponseField name="return" type="double">
+  IoU score in range [0.0, 1.0]
+</ResponseField>
+
+## Macro-averaged metrics
+
+Macro averaging computes the metric independently for each class, then takes the unweighted mean. This gives equal weight to all classes regardless of support.
+
+### macro_precision
+
+```cpp
+[[nodiscard]] double macro_precision() const noexcept;
+```
+
+<ResponseField name="return" type="double">
+  Mean of per-class precision scores
+</ResponseField>
+
+### macro_recall
+
+```cpp
+[[nodiscard]] double macro_recall() const noexcept;
+```
+
+<ResponseField name="return" type="double">
+  Mean of per-class recall scores
+</ResponseField>
+
+### macro_f1
+
+```cpp
+[[nodiscard]] double macro_f1() const noexcept;
+```
+
+<ResponseField name="return" type="double">
+  Mean of per-class F1 scores
+</ResponseField>
+
+### mean_iou
+
+```cpp
+[[nodiscard]] double mean_iou() const noexcept;
+```
+
+<ResponseField name="return" type="double">
+  Mean of per-class IoU scores
+</ResponseField>
+
+## Micro-averaged metrics
+
+Micro averaging aggregates the contributions of all classes to compute the average metric. This gives equal weight to all samples.
+
+### micro_precision
+
+```cpp
+[[nodiscard]] double micro_precision() const noexcept;
+```
+
+Computes global TP / (global TP + global FP) across all classes.
+
+<ResponseField name="return" type="double">
+  Micro-averaged precision score
+</ResponseField>
+
+### micro_recall
+
+```cpp
+[[nodiscard]] double micro_recall() const noexcept;
+```
+
+Computes global TP / (global TP + global FN) across all classes.
+
+<ResponseField name="return" type="double">
+  Micro-averaged recall score
+</ResponseField>
+
+### micro_f1
+
+```cpp
+[[nodiscard]] double micro_f1() const noexcept;
+```
+
+Computes F1 from micro-averaged precision and recall.
+
+<ResponseField name="return" type="double">
+  Micro-averaged F1 score
+</ResponseField>
+
+## Example usage
+
+```cpp
+#include <mlpp/model_validation/confusion_matrix.hpp>
+#include <mlpp/model_validation/metrics.h>
+
+using namespace mlpp::model_validation;
+
+// Create confusion matrix for 3-class problem
+ConfusionMatrix<std::size_t> cm(3);
+
+// Populate with predictions
+std::vector<std::size_t> y_true = {0, 0, 1, 1, 2, 2};
+std::vector<std::size_t> y_pred = {0, 1, 1, 1, 2, 0};
+
+for (size_t i = 0; i < y_true.size(); ++i) {
+    cm.update(y_true[i], y_pred[i]);
+}
+
+// Compute metrics
+Metrics metrics(cm);
+
+// Per-class metrics
+std::cout << "Class 0 precision: " << metrics.precision(0) << std::endl;
+std::cout << "Class 1 recall: " << metrics.recall(1) << std::endl;
+std::cout << "Class 2 F1: " << metrics.f1(2) << std::endl;
+
+// Macro averages (equal weight per class)
+std::cout << "Macro F1: " << metrics.macro_f1() << std::endl;
+std::cout << "Mean IoU: " << metrics.mean_iou() << std::endl;
+
+// Micro averages (equal weight per sample)
+std::cout << "Micro precision: " << metrics.micro_precision() << std::endl;
+std::cout << "Micro F1: " << metrics.micro_f1() << std::endl;
+```

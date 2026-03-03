@@ -1,0 +1,233 @@
+---
+title: Kernel functions
+description: Core kernel function classes and kernel types for Support Vector Machines
+---
+
+Kernel functions enable SVM classifiers to operate in high-dimensional feature spaces without explicitly computing the transformed features. This page documents the base kernel interface and common kernel types.
+
+## KernelFunction
+
+Type-erased value-semantic kernel handle that provides copyable, movable, and polymorphic kernel functionality.
+
+### Constructor
+
+<ParamField path="impl" type="std::unique_ptr<Kernel>">
+  Unique pointer to a concrete kernel implementation
+</ParamField>
+
+### Methods
+
+#### operator()
+
+Evaluates the kernel function on two input vectors.
+
+<ParamField path="x" type="const Vector&">
+  First input vector
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Second input vector
+</ParamField>
+
+<ResponseField name="return" type="double">
+  Kernel evaluation result k(x, y)
+</ResponseField>
+
+#### valid()
+
+Checks if the kernel function is initialized.
+
+<ResponseField name="return" type="bool">
+  True if the kernel contains a valid implementation, false otherwise
+</ResponseField>
+
+## LinearKernel
+
+Linear kernel corresponding to the identity feature map in ℝⁿ.
+
+**Formula:** `k(x, y) = ⟨x, y⟩`
+
+The linear kernel computes the standard dot product between two vectors. It is the simplest kernel and corresponds to no transformation of the feature space.
+
+### Constructor
+
+Default constructor with no parameters.
+
+### Methods
+
+#### operator()
+
+Computes the dot product between two vectors.
+
+<ParamField path="x" type="const Vector&">
+  First input vector
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Second input vector
+</ParamField>
+
+<ResponseField name="return" type="double">
+  Dot product ⟨x, y⟩
+</ResponseField>
+
+### Example
+
+```cpp
+#include <mlpp/classifiers/kernel/rkhs_kernels.hpp>
+
+using namespace mlpp::classifiers::kernel;
+
+// Create a linear kernel
+LinearKernel linear;
+
+// Create kernel function wrapper
+KernelFunction kernel(std::make_unique<LinearKernel>());
+
+// Evaluate on two vectors
+Vector x = {1.0, 2.0, 3.0};
+Vector y = {4.0, 5.0, 6.0};
+
+double result = kernel(x, y);  // Returns 32.0 (1*4 + 2*5 + 3*6)
+```
+
+## PolynomialKernel
+
+Polynomial kernel that generates a finite-dimensional RKHS with dimension growing combinatorially with the degree.
+
+**Formula:** `k(x, y) = (γ ⟨x, y⟩ + c)^d`
+
+### Constructor
+
+<ParamField path="gamma" type="double">
+  Scale parameter γ for the dot product
+</ParamField>
+
+<ParamField path="coef0" type="double">
+  Independent coefficient c (offset term)
+</ParamField>
+
+<ParamField path="degree" type="std::size_t">
+  Polynomial degree d
+</ParamField>
+
+### Methods
+
+#### operator()
+
+Computes the polynomial kernel between two vectors.
+
+<ParamField path="x" type="const Vector&">
+  First input vector
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Second input vector
+</ParamField>
+
+<ResponseField name="return" type="double">
+  Polynomial kernel value (γ ⟨x, y⟩ + c)^d
+</ResponseField>
+
+### Example
+
+```cpp
+#include <mlpp/classifiers/kernel/rkhs_kernels.hpp>
+
+using namespace mlpp::classifiers::kernel;
+
+// Create a polynomial kernel of degree 3
+// with gamma=1.0 and offset=1.0
+PolynomialKernel poly(1.0, 1.0, 3);
+
+KernelFunction kernel(std::make_unique<PolynomialKernel>(1.0, 1.0, 3));
+
+Vector x = {1.0, 2.0};
+Vector y = {3.0, 4.0};
+
+double result = kernel(x, y);  // (1*3 + 2*4 + 1)^3 = 12^3 = 1728
+```
+
+## RBFKernel
+
+Radial Basis Function (Gaussian) kernel that induces an infinite-dimensional, separable RKHS. Universally consistent under mild conditions.
+
+**Formula:** `k(x, y) = exp(-γ ||x - y||²)`
+
+The RBF kernel is one of the most popular kernels in practice due to its smoothness properties and universal approximation capabilities.
+
+### Constructor
+
+<ParamField path="gamma" type="double">
+  Bandwidth parameter γ controlling the kernel width. Larger values lead to more localized influence.
+</ParamField>
+
+### Methods
+
+#### operator()
+
+Computes the RBF kernel between two vectors.
+
+<ParamField path="x" type="const Vector&">
+  First input vector
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Second input vector
+</ParamField>
+
+<ResponseField name="return" type="double">
+  RBF kernel value exp(-γ ||x - y||²)
+</ResponseField>
+
+### Example
+
+```cpp
+#include <mlpp/classifiers/kernel/rkhs_kernels.hpp>
+
+using namespace mlpp::classifiers::kernel;
+
+// Create an RBF kernel with gamma=0.5
+RBFKernel rbf(0.5);
+
+KernelFunction kernel(std::make_unique<RBFKernel>(0.5));
+
+Vector x = {1.0, 2.0, 3.0};
+Vector y = {1.5, 2.5, 3.5};
+
+double result = kernel(x, y);  // exp(-0.5 * 0.75) ≈ 0.687
+```
+
+## Kernel base class
+
+Abstract base class for all kernel implementations.
+
+### Methods
+
+#### operator()
+
+Pure virtual method for kernel evaluation.
+
+<ParamField path="x" type="const Vector&">
+  First input vector
+</ParamField>
+
+<ParamField path="y" type="const Vector&">
+  Second input vector
+</ParamField>
+
+<ResponseField name="return" type="double">
+  Kernel evaluation k(x, y)
+</ResponseField>
+
+#### clone()
+
+Creates a deep copy of the kernel.
+
+<ResponseField name="return" type="std::unique_ptr<Kernel>">
+  Unique pointer to a cloned kernel instance
+</ResponseField>
+
+## Type aliases
+
+- `Vector` = `std::vector<double>` - Standard vector type used throughout the kernel API

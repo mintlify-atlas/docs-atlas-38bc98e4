@@ -1,0 +1,47 @@
+---
+title: Unsupervised learning
+description: Overview of unsupervised learning algorithms in MLPP for clustering and dimensionality reduction
+---
+
+Unsupervised learning algorithms discover patterns and structures in data without labeled outputs. MLPP provides implementations for clustering and dimensionality reduction techniques.
+
+## What is unsupervised learning?
+
+Unsupervised learning analyzes unlabeled data to find hidden patterns, group similar data points, or reduce data complexity. Unlike supervised learning, these algorithms don't require target labels and instead learn inherent data structures.
+
+## Available techniques
+
+<CardGroup cols={2}>
+  <Card title="Clustering" icon="object-group" href="/unsupervised/clustering">
+    Group similar data points using K-means, hierarchical clustering, and KD-Tree spatial indexing
+  </Card>
+  <Card title="Dimensionality reduction" icon="compress" href="/unsupervised/dimensionality-reduction">
+    Reduce feature space complexity with PCA and SVD while preserving variance
+  </Card>
+</CardGroup>
+
+## Common use cases
+
+- **Customer segmentation**: Group users by behavior patterns
+- **Anomaly detection**: Identify outliers and unusual patterns
+- **Feature extraction**: Create compressed representations for visualization or preprocessing
+- **Data exploration**: Understand structure before supervised learning
+- **Compression**: Reduce storage requirements while retaining information
+
+## Choosing the right algorithm
+
+**Clustering** is ideal when you need to:
+- Group similar items together
+- Find natural categories in data
+- Segment customers or documents
+- Identify spatial neighborhoods
+
+**Dimensionality reduction** is ideal when you need to:
+- Visualize high-dimensional data in 2D or 3D
+- Remove redundant features
+- Speed up downstream algorithms
+- Denoise data by filtering low-variance components
+
+<Note>
+  All MLPP unsupervised learning classes use Eigen for matrix operations, providing efficient numerical computation.
+</Note>

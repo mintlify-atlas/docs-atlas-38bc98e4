@@ -1,0 +1,130 @@
+---
+title: MLPP - Modern machine learning in C++
+description: Modular C++ implementations of classical machine learning algorithms with an emphasis on clarity, efficiency, and extensibility
+---
+
+MLPP is a comprehensive machine learning library for C++ that provides clean, efficient implementations of classical ML algorithms. Built with modern C++20, it emphasizes mathematical clarity, minimal dependencies, and seamless integration into existing projects.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Header-only design" icon="file-code">
+    Simple integration with no complex build requirements. Just include and compile.
+  </Card>
+  <Card title="Eigen-powered" icon="chart-line">
+    Built on Eigen3 for high-performance linear algebra operations.
+  </Card>
+  <Card title="Modular architecture" icon="cubes">
+    Independent modules with clear interfaces. Use only what you need.
+  </Card>
+  <Card title="Modern C++20" icon="code">
+    Leverages latest language features for safety and expressiveness.
+  </Card>
+</CardGroup>
+
+## What's included
+
+MLPP provides a comprehensive suite of machine learning algorithms organized into focused modules:
+
+<CardGroup cols={2}>
+  <Card title="Supervised learning" icon="graduation-cap" href="#supervised-learning">
+    Classification and regression algorithms including linear models, SVMs, and decision trees
+  </Card>
+  <Card title="Unsupervised learning" icon="diagram-project" href="#unsupervised-learning">
+    Clustering and dimensionality reduction techniques like PCA, SVD, and KD-trees
+  </Card>
+  <Card title="Model validation" icon="check-circle" href="#model-validation">
+    Comprehensive metrics, confusion matrices, ROC curves, and cross-validation
+  </Card>
+  <Card title="Mathematical utilities" icon="calculator" href="#mathematical-utilities">
+    Loss functions, kernel methods, and supporting numerical routines
+  </Card>
+</CardGroup>
+
+### Supervised learning
+
+Implementations of classical supervised learning algorithms:
+
+**Classifiers**
+- Logistic Regression (binary and multiclass)
+- Support Vector Machines (SVM) with multiple kernel options
+- Linear Discriminant Analysis (LDA)
+- Minimum Distance Classifier (MDC)
+- Decision Trees
+
+**Regression**
+- Linear Regression (OLS and Ridge)
+- Polynomial Regression
+- Multilinear Regression
+
+All supervised learning algorithms follow a consistent `fit()` / `predict()` interface familiar to practitioners.
+
+### Unsupervised learning
+
+Dimensionality reduction and clustering:
+
+- **PCA**: Principal Component Analysis with configurable components
+- **SVD**: Singular Value Decomposition
+- **Clustering**: KD-tree spatial indexing and clustering utilities
+
+### Model validation
+
+Comprehensive evaluation tools:
+
+- Confusion matrices for classification tasks
+- Precision, recall, F1-score (macro and micro averaging)
+- ROC curves and AUC metrics
+- Stratified K-fold cross-validation
+- IoU (Intersection over Union)
+
+### Mathematical utilities
+
+- **Loss functions**: Binary cross-entropy, MSE, and more
+- **Kernel methods**: RBF, polynomial, linear kernels with composition and caching
+- **Kernel Perceptron**: For non-linearly separable data
+
+## Design philosophy
+
+MLPP follows a minimal-dependency philosophy:
+
+<CardGroup cols={1}>
+  <Card title="Transparency first" icon="eye">
+    Implementations prioritize clarity and mathematical correctness over obscure optimizations
+  </Card>
+  <Card title="Predictable performance" icon="gauge-high">
+    Clear algorithmic complexity and deterministic behavior
+  </Card>
+  <Card title="Self-contained" icon="box">
+    Core functionality relies only on C++ standard library and Eigen3
+  </Card>
+</CardGroup>
+
+Optional dependencies (Python/NumPy for plotting, OpenCV for image processing) are detected automatically and enabled via feature flags.
+
+## Quick links
+
+<CardGroup cols={3}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get started with CMake integration
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Run your first ML model in minutes
+  </Card>
+  <Card title="API Reference" icon="book" href="/api-reference">
+    Detailed class and function documentation
+  </Card>
+</CardGroup>
+
+## Next steps
+
+<Steps>
+  <Step title="Install MLPP">
+    Follow the [installation guide](/installation) to integrate MLPP into your CMake project
+  </Step>
+  <Step title="Run a quickstart example">
+    Try the [quickstart tutorial](/quickstart) to train your first model
+  </Step>
+  <Step title="Explore the API">
+    Browse the API reference to discover available algorithms and utilities
+  </Step>
+</Steps>

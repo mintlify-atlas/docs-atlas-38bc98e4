@@ -1,0 +1,162 @@
+---
+title: PCA
+description: Principal Component Analysis for dimensionality reduction
+---
+
+The `PCA` class performs Principal Component Analysis for dimensionality reduction by projecting data onto its principal components.
+
+## Constructor
+
+<ParamField path="num_components" type="int" required>
+  Number of principal components to retain
+</ParamField>
+
+```cpp
+PCA pca(2); // Reduce to 2 dimensions
+```
+
+## Methods
+
+### fit
+
+Fit the PCA model to the training data.
+
+```cpp
+void fit(const Eigen::MatrixXd& data)
+```
+
+<ParamField path="data" type="const Eigen::MatrixXd&" required>
+  Training data matrix where rows are samples and columns are features
+</ParamField>
+
+#### Example
+
+```cpp
+Eigen::MatrixXd training_data(100, 10); // 100 samples, 10 features
+// ... populate training_data ...
+
+PCA pca(3); // Reduce to 3 principal components
+pca.fit(training_data);
+```
+
+### transform
+
+Transform data to the reduced dimensional space.
+
+```cpp
+Eigen::MatrixXd transform(const Eigen::MatrixXd& data)
+```
+
+<ParamField path="data" type="const Eigen::MatrixXd&" required>
+  Data matrix to transform
+</ParamField>
+
+<ResponseField name="return" type="Eigen::MatrixXd">
+  Transformed data in the reduced dimensional space
+</ResponseField>
+
+#### Example
+
+```cpp
+Eigen::MatrixXd test_data(50, 10); // 50 samples, 10 features
+// ... populate test_data ...
+
+Eigen::MatrixXd transformed = pca.transform(test_data);
+// transformed has shape (50, 3) if num_components = 3
+```
+
+### inverse_transform
+
+Reconstruct data from the reduced dimensional representation back to the original space.
+
+```cpp
+Eigen::MatrixXd inverse_transform(const Eigen::MatrixXd& transformed_data)
+```
+
+<ParamField path="transformed_data" type="const Eigen::MatrixXd&" required>
+  Data in the reduced dimensional space
+</ParamField>
+
+<ResponseField name="return" type="Eigen::MatrixXd">
+  Reconstructed data in the original dimensional space
+</ResponseField>
+
+#### Example
+
+```cpp
+Eigen::MatrixXd transformed = pca.transform(test_data);
+Eigen::MatrixXd reconstructed = pca.inverse_transform(transformed);
+// reconstructed approximates test_data
+```
+
+### get_components
+
+Get the principal components matrix.
+
+```cpp
+Eigen::MatrixXd get_components()
+```
+
+<ResponseField name="return" type="Eigen::MatrixXd">
+  Matrix of principal components
+</ResponseField>
+
+#### Example
+
+```cpp
+Eigen::MatrixXd components = pca.get_components();
+std::cout << "Principal components:\n" << components << std::endl;
+```
+
+### get_mean
+
+Get the mean vector computed from the training data.
+
+```cpp
+Eigen::VectorXd get_mean()
+```
+
+<ResponseField name="return" type="Eigen::VectorXd">
+  Mean vector of the training data
+</ResponseField>
+
+#### Example
+
+```cpp
+Eigen::VectorXd mean = pca.get_mean();
+std::cout << "Data mean: " << mean.transpose() << std::endl;
+```
+
+## Complete example
+
+```cpp
+#include "PCA.h"
+#include <Eigen/Dense>
+#include <iostream>
+
+int main() {
+    // Create training data
+    Eigen::MatrixXd data(100, 5); // 100 samples, 5 features
+    data.setRandom();
+    
+    // Initialize PCA with 2 components
+    PCA pca(2);
+    
+    // Fit the model
+    pca.fit(data);
+    
+    // Transform data
+    Eigen::MatrixXd transformed = pca.transform(data);
+    std::cout << "Transformed shape: " << transformed.rows() 
+              << "x" << transformed.cols() << std::endl;
+    
+    // Reconstruct data
+    Eigen::MatrixXd reconstructed = pca.inverse_transform(transformed);
+    
+    // Get components and mean
+    Eigen::MatrixXd components = pca.get_components();
+    Eigen::VectorXd mean = pca.get_mean();
+    
+    return 0;
+}
+```

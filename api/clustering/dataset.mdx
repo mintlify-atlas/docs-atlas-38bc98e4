@@ -1,0 +1,349 @@
+---
+title: Dataset
+description: Dataset, Schema, and Record classes for managing clustering data
+---
+
+## Dataset
+
+Template class for managing collections of records with a common schema in clustering algorithms.
+
+### Template parameters
+
+<ParamField path="T" type="Numeric">
+  Numeric type constrained by the `Numeric` concept (requires `std::is_arithmetic_v<T>`)
+</ParamField>
+
+### Constructors
+
+<ParamField path="Dataset(schema_ptr)" type="constructor">
+  Constructs a dataset with specified schema
+  
+  **Parameters:**
+  - `schema_ptr` (std::shared_ptr&lt;Schema&lt;T&gt;&gt;): Shared pointer to the schema
+</ParamField>
+
+<ParamField path="Dataset(other)" type="constructor">
+  Copy constructor
+  
+  **Parameters:**
+  - `other` (const Dataset&lt;T&gt;&): Dataset to copy from
+</ParamField>
+
+### Methods
+
+<ParamField path="num_attr" type="std::size_t">
+  Returns the number of attributes in the dataset
+  
+  **Returns:** Number of attributes defined in the schema
+</ParamField>
+
+<ParamField path="schema" type="const std::shared_ptr<Schema<T>>&">
+  Returns the dataset schema
+  
+  **Returns:** Const reference to shared pointer to the schema
+</ParamField>
+
+<ParamField path="operator()(i, j)" type="AttrValue<T>&">
+  Accesses attribute value at record i, attribute j
+  
+  **Parameters:**
+  - `i` (std::size_t): Record index
+  - `j` (std::size_t): Attribute index
+  
+  **Returns:** Mutable reference to the attribute value
+</ParamField>
+
+<ParamField path="operator()(i, j) const" type="const AttrValue<T>&">
+  Accesses attribute value at record i, attribute j (const version)
+  
+  **Parameters:**
+  - `i` (std::size_t): Record index
+  - `j` (std::size_t): Attribute index
+  
+  **Returns:** Const reference to the attribute value
+</ParamField>
+
+<ParamField path="is_numeric" type="bool">
+  Checks if all attributes are continuous (numeric)
+  
+  **Returns:** True if dataset contains only continuous attributes
+</ParamField>
+
+<ParamField path="is_categorical" type="bool">
+  Checks if all attributes are discrete (categorical)
+  
+  **Returns:** True if dataset contains only discrete attributes
+</ParamField>
+
+<ParamField path="save" type="void">
+  Saves the dataset to a file
+  
+  **Parameters:**
+  - `filename` (const std::string&): Path to output file
+</ParamField>
+
+<ParamField path="get_CM" type="mlpp::model_validation::ConfusionMatrix<>">
+  Generates a confusion matrix from labelled and clustered data
+  
+  **Returns:** Confusion matrix comparing true labels to cluster assignments
+  
+  Requires the dataset to have labels. Used for evaluating clustering quality.
+</ParamField>
+
+<ParamField path="operator=" type="Dataset<T>&">
+  Assignment operator
+  
+  **Parameters:**
+  - `other` (const Dataset&lt;T&gt;&): Dataset to assign from
+  
+  **Returns:** Reference to this dataset
+</ParamField>
+
+### Example
+
+```cpp
+#include "Clustering/clustering_dataset.hpp"
+
+using namespace mlpp::unsupervised::clustering;
+
+// Create schema
+auto schema = std::make_shared<Schema<double>>();
+
+// Create dataset
+Dataset<double> dataset(schema);
+
+// Check properties
+bool numeric = dataset.is_numeric();
+std::size_t n_attrs = dataset.num_attr();
+
+// Save to file
+dataset.save("clustered_data.csv");
+
+// Get confusion matrix (if labelled)
+auto cm = dataset.get_CM();
+```
+
+---
+
+## Schema
+
+Template class defining the structure and metadata for dataset attributes.
+
+### Template parameters
+
+<ParamField path="T" type="Numeric">
+  Numeric type constrained by the `Numeric` concept
+</ParamField>
+
+### Methods
+
+<ParamField path="clone" type="Schema<T>*">
+  Creates a deep copy of the schema
+  
+  **Returns:** Pointer to cloned schema
+</ParamField>
+
+<ParamField path="labelInfo()" type="std::shared_ptr<DAttrInfo<T>>&">
+  Returns mutable reference to label attribute metadata
+  
+  **Returns:** Shared pointer to discrete attribute info for labels
+</ParamField>
+
+<ParamField path="labelInfo() const" type="const std::shared_ptr<DAttrInfo<T>>&">
+  Returns const reference to label attribute metadata
+  
+  **Returns:** Const shared pointer to discrete attribute info for labels
+</ParamField>
+
+<ParamField path="idInfo()" type="std::shared_ptr<DAttrInfo<T>>&">
+  Returns mutable reference to ID attribute metadata
+  
+  **Returns:** Shared pointer to discrete attribute info for record IDs
+</ParamField>
+
+<ParamField path="idInfo() const" type="const std::shared_ptr<DAttrInfo<T>>&">
+  Returns const reference to ID attribute metadata
+  
+  **Returns:** Const shared pointer to discrete attribute info for record IDs
+</ParamField>
+
+<ParamField path="set_label" type="void">
+  Sets the label value for a record
+  
+  **Parameters:**
+  - `r` (std::shared_ptr&lt;Record&lt;T&gt;&gt;&): Record to modify
+  - `val` (const std::string&): String value to set as label
+</ParamField>
+
+<ParamField path="set_id" type="void">
+  Sets the ID value for a record
+  
+  **Parameters:**
+  - `r` (std::shared_ptr&lt;Record&lt;T&gt;&gt;&): Record to modify
+  - `val` (const std::string&): String value to set as ID
+</ParamField>
+
+<ParamField path="is_labelled" type="bool">
+  Checks if the schema includes label information
+  
+  **Returns:** True if schema has label attribute defined
+</ParamField>
+
+<ParamField path="equal" type="bool">
+  Checks if two schemas are equal (including labels)
+  
+  **Parameters:**
+  - `o` (const Schema&lt;T&gt;&): Other schema to compare
+  
+  **Returns:** True if schemas are identical
+</ParamField>
+
+<ParamField path="equal_no_label" type="bool">
+  Checks if two schemas are equal excluding labels
+  
+  **Parameters:**
+  - `o` (const Schema&lt;T&gt;&): Other schema to compare
+  
+  **Returns:** True if schemas are identical (ignoring labels)
+</ParamField>
+
+<ParamField path="is_member" type="bool">
+  Checks if an attribute is part of this schema
+  
+  **Parameters:**
+  - `info` (const AttrInfo&lt;T&gt;&): Attribute to check
+  
+  **Returns:** True if attribute exists in schema
+</ParamField>
+
+### Example
+
+```cpp
+#include "Clustering/clustering_dataset.hpp"
+
+using namespace mlpp::unsupervised::clustering;
+
+auto schema = std::make_shared<Schema<double>>();
+
+// Check if labelled
+if (schema->is_labelled()) {
+    auto label_info = schema->labelInfo();
+}
+
+// Clone schema
+Schema<double>* schema_copy = schema->clone();
+```
+
+---
+
+## Record
+
+Template class representing a single data record in a dataset.
+
+### Template parameters
+
+<ParamField path="T" type="Numeric">
+  Numeric type constrained by the `Numeric` concept
+</ParamField>
+
+### Constructor
+
+<ParamField path="Record(schema_ptr)" type="constructor">
+  Constructs a record with specified schema
+  
+  **Parameters:**
+  - `schema_ptr` (std::shared_ptr&lt;Schema&lt;T&gt;&gt;): Shared pointer to the schema
+</ParamField>
+
+### Methods
+
+<ParamField path="schema" type="const std::shared_ptr<Schema<T>>&">
+  Returns the record's schema
+  
+  **Returns:** Const reference to shared pointer to the schema
+</ParamField>
+
+<ParamField path="labelValue()" type="AttrValue<T>&">
+  Returns mutable reference to the label value
+  
+  **Returns:** Mutable reference to label attribute value
+</ParamField>
+
+<ParamField path="labelValue() const" type="const AttrValue<T>&">
+  Returns const reference to the label value
+  
+  **Returns:** Const reference to label attribute value
+</ParamField>
+
+<ParamField path="idValue()" type="AttrValue<T>&">
+  Returns mutable reference to the ID value
+  
+  **Returns:** Mutable reference to ID attribute value
+</ParamField>
+
+<ParamField path="idValue() const" type="const AttrValue<T>&">
+  Returns const reference to the ID value
+  
+  **Returns:** Const reference to ID attribute value
+</ParamField>
+
+<ParamField path="get_id" type="std::size_t">
+  Gets the record's ID as an integer
+  
+  **Returns:** Record ID
+</ParamField>
+
+<ParamField path="get_label" type="std::size_t">
+  Gets the record's label as an integer
+  
+  **Returns:** Record label (class/category)
+</ParamField>
+
+### Private members
+
+<ResponseField name="schema_" type="std::shared_ptr<Schema<T>>">
+  Shared pointer to the record's schema
+</ResponseField>
+
+<ResponseField name="label_" type="AttrValue<T>">
+  Label attribute value (for supervised evaluation)
+</ResponseField>
+
+<ResponseField name="id_" type="AttrValue<T>">
+  ID attribute value (cluster assignment)
+</ResponseField>
+
+<ResponseField name="features_" type="std::vector<AttrValue<T>>">
+  Vector of feature attribute values
+</ResponseField>
+
+### Example
+
+```cpp
+#include "Clustering/clustering_dataset.hpp"
+
+using namespace mlpp::unsupervised::clustering;
+
+auto schema = std::make_shared<Schema<double>>();
+auto record = std::make_shared<Record<double>>(schema);
+
+// Get cluster assignment
+std::size_t cluster_id = record->get_id();
+
+// Get true label (if available)
+std::size_t true_label = record->get_label();
+```
+
+### Namespace
+
+All dataset-related classes are defined in the `mlpp::unsupervised::clustering` namespace.
+
+### Type constraints
+
+The `Numeric` concept requires:
+```cpp
+template<typename T>
+concept Numeric = std::is_arithmetic_v<T>;
+```
+
+This ensures that template parameter `T` is an arithmetic type (int, float, double, etc.).
