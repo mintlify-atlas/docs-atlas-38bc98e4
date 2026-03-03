@@ -1,0 +1,174 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "MLPP",
+  "projectDescription": "Modern C++ library for classical machine learning algorithms with emphasis on clarity, efficiency, and extensibility",
+  "theme": "aspen",
+  "primaryColor": "#2563eb",
+  "lightColor": "#3b82f6",
+  "darkColor": "#1e40af",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/library-design",
+              "concepts/data-structures",
+              "concepts/build-system"
+            ]
+          },
+          {
+            "group": "Supervised Learning",
+            "pages": [
+              "supervised/overview",
+              "supervised/regression",
+              "supervised/classification",
+              "supervised/decision-trees"
+            ]
+          },
+          {
+            "group": "Unsupervised Learning",
+            "pages": [
+              "unsupervised/overview",
+              "unsupervised/clustering",
+              "unsupervised/dimensionality-reduction"
+            ]
+          },
+          {
+            "group": "Model Validation",
+            "pages": [
+              "validation/overview",
+              "validation/metrics",
+              "validation/cross-validation"
+            ]
+          },
+          {
+            "group": "Advanced Topics",
+            "pages": [
+              "advanced/kernels",
+              "advanced/loss-functions",
+              "advanced/optimization"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Regression",
+            "pages": [
+              "api/regression/linear-regression",
+              "api/regression/ridge-regression",
+              "api/regression/polynomial-regression",
+              "api/regression/multilinear-regression"
+            ]
+          },
+          {
+            "group": "Classification",
+            "pages": [
+              "api/classification/svm",
+              "api/classification/lda",
+              "api/classification/qda",
+              "api/classification/mdc",
+              "api/classification/logistic-regression",
+              "api/classification/kernel-perceptron"
+            ]
+          },
+          {
+            "group": "Decision Trees",
+            "pages": [
+              "api/trees/decision-tree-classifier",
+              "api/trees/decision-tree-regressor"
+            ]
+          },
+          {
+            "group": "Clustering",
+            "pages": [
+              "api/clustering/cluster",
+              "api/clustering/kd-tree",
+              "api/clustering/dataset"
+            ]
+          },
+          {
+            "group": "Dimensionality Reduction",
+            "pages": [
+              "api/dimensionality/pca",
+              "api/dimensionality/svd"
+            ]
+          },
+          {
+            "group": "Kernels",
+            "pages": [
+              "api/kernels/kernel-functions",
+              "api/kernels/kernel-cache",
+              "api/kernels/kernel-composition"
+            ]
+          },
+          {
+            "group": "Model Validation",
+            "pages": [
+              "api/validation/metrics",
+              "api/validation/confusion-matrix",
+              "api/validation/roc-curve",
+              "api/validation/stratified-kfold"
+            ]
+          },
+          {
+            "group": "Loss Functions",
+            "pages": [
+              "api/losses/regression-losses",
+              "api/losses/classification-losses",
+              "api/losses/regularization"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Linear and nonlinear regression with automatic solver selection",
+    "Support Vector Machines with kernel methods and caching",
+    "Decision trees for classification and regression",
+    "Clustering algorithms with KD-tree acceleration",
+    "Dimensionality reduction via PCA and SVD",
+    "Comprehensive model validation metrics",
+    "Modern C++20 with Eigen integration",
+    "Header-only interface library with CMake support"
+  ],
+  "publicApiSurface": [
+    "mlpp::regression::LinearRegression",
+    "mlpp::regression::RidgeRegression",
+    "mlpp::regression::PolynomialRegression",
+    "mlpp::classifiers::kernel::SVM",
+    "mlpp::classifiers::LDA",
+    "mlpp::classifiers::QDA",
+    "mlpp::classifiers::MDC",
+    "mlpp::classifiers::LogisticRegression",
+    "mlpp::classifiers::KernelPerceptron",
+    "decision_trees::DecisionTreeClassifier",
+    "decision_trees::DecisionTreeRegressor",
+    "mlpp::unsupervised::clustering::Cluster",
+    "mlpp::unsupervised::clustering::KDTree",
+    "mlpp::unsupervised::PCA",
+    "mlpp::unsupervised::SVD",
+    "mlpp::model_validation::Metrics",
+    "mlpp::model_validation::ConfusionMatrix",
+    "mlpp::model_validation::ROCCurve",
+    "mlpp::model_validation::StratifiedKFold",
+    "mlpp::losses::mse",
+    "mlpp::losses::mae",
+    "mlpp::losses::binary_cross_entropy",
+    "mlpp::losses::hinge_loss"
+  ]
+}
